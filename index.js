@@ -11,8 +11,9 @@ const __dirname = dirname(__filename);
 const servidor = express();
 const port = 3000;
 
-/// Middlewares
+///middlewares
 servidor.use(express.static("public"));
+
 servidor.use(express.json());
 
 servidor.use((peticion, respuesta, siguiente) => {
@@ -33,8 +34,25 @@ servidor.use((peticion, respuesta, siguiente) => {
   siguiente();
 });
 
-//// Rutas
+// servidor.use((peticion, respuesta, siguiente) => {
+//   const autorizacion = peticion.get("authorization");
+//   const contraseña = 1234;
 
+//   if (autorizacion == contraseña) siguiente();
+//   else respuesta.status(401).send();
+// });
+
+// servidor.use((peticion, respuesta, siguiente) => {
+//   const content_type = peticion.get("content-type");
+
+//   if (content_type == "application/json") siguiente();
+//   else if (content_type == "text/plain") siguiente();
+//   else response.status(415).send("content-type no soportado!");
+// });
+
+////rutas
+
+// Servir el archivo HTML del cliente
 servidor.get("/", (req, res) => {
   res.sendFile(__dirname + "/cliente.html");
 });
@@ -75,34 +93,26 @@ servidor.delete("/eliminar-contacto", (peticion, respuesta) => {
   respuesta.send("contacto eliminado!!");
 });
 
-////// WebSocket
+////// webSocket
 
 const servidor2 = http.createServer(servidor);
-
-const sesion = new Server(servidor2, {
-  cors: {
-    origin: "*",
-  },
-});
+const sesion = new Server(servidor2);
 
 sesion.on("connection", (socket) => {
-  console.log("🟢 Cliente conectado:", socket.id);
+  console.log("alguien se ha conectado!");
+  console.log(socket)
 
-  // Evento recibido desde Postman / cliente
   socket.on("mensajes", (mensaje) => {
-    console.log("📩 Mensaje recibido del cliente:", mensaje);
+    console.log("unu suario quiere enviar el mensaje: ", mensaje)
 
-    const respuesta = "Servidor recibió: " + mensaje;
-
-    console.log("📤 Enviando respuesta al cliente:", respuesta);
-
-    socket.emit("respuesta", respuesta);
-  });
+    sesion.emit("respuesta", "mensaje: " + mensaje)
+  })
 
   socket.on("disconnect", () => {
-    console.log("🔴 Cliente desconectado:", socket.id);
+    console.log("alguien se ha desconectado!");
   });
 });
 
-/// Listen
+///listen
+
 servidor2.listen(port, servidorIniciado);
